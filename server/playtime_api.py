@@ -41,7 +41,8 @@ CREATE TABLE IF NOT EXISTS players (
     counted_seconds INTEGER NOT NULL DEFAULT 0,
     imported_seconds INTEGER NOT NULL DEFAULT 0,
     import_used INTEGER NOT NULL DEFAULT 0,
-    last_played INTEGER NOT NULL DEFAULT 0
+    last_played INTEGER NOT NULL DEFAULT 0,
+    hidden INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,
@@ -112,6 +113,10 @@ class PlaytimeStore:
             for statement in SCHEMA.split(";"):
                 if statement.strip():
                     db.execute(statement)
+            # Databases created before players could be hidden from the ranking.
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(players)")}
+            if "hidden" not in columns:
+                db.execute("ALTER TABLE players ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0")
             db.execute(
                 "INSERT OR IGNORE INTO meta(name, value) VALUES('import_closes_at', ?)",
                 (self._now() + import_days * 86400,),
@@ -261,7 +266,7 @@ class PlaytimeStore:
             rows = db.execute(
                 f"SELECT p.name, {TOTAL} AS total, s.last_seen FROM players p "
                 "LEFT JOIN sessions s ON s.player_key = p.player_key "
-                f"WHERE {TOTAL} > 0 ORDER BY total DESC, p.player_key ASC LIMIT ?",
+                f"WHERE {TOTAL} > 0 AND p.hidden = 0 ORDER BY total DESC, p.player_key ASC LIMIT ?",
                 (limit,),
             ).fetchall()
             result = {
@@ -283,7 +288,7 @@ class PlaytimeStore:
                 ).fetchone()
                 if mine is not None:
                     ahead = db.execute(
-                        f"SELECT COUNT(*) AS n FROM players WHERE {TOTAL} > ? OR ({TOTAL} = ? AND player_key < ?)",
+                        f"SELECT COUNT(*) AS n FROM players WHERE hidden = 0 AND ({TOTAL} > ? OR ({TOTAL} = ? AND player_key < ?))",
                         (mine["total"], mine["total"], key),
                     ).fetchone()["n"]
                     result["you"] = {
@@ -306,7 +311,7 @@ class PlaytimeStore:
             rank = None
             if player is not None and player["total"] > 0:
                 rank = 1 + db.execute(
-                    f"SELECT COUNT(*) AS n FROM players WHERE {TOTAL} > ? OR ({TOTAL} = ? AND player_key < ?)",
+                    f"SELECT COUNT(*) AS n FROM players WHERE hidden = 0 AND ({TOTAL} > ? OR ({TOTAL} = ? AND player_key < ?))",
                     (player["total"], player["total"], key),
                 ).fetchone()["n"]
         finally:
@@ -342,6 +347,16 @@ class PlaytimeStore:
         with self._transaction() as db:
             db.execute("DELETE FROM sessions WHERE player_key = ?", (key,))
             if not db.execute("DELETE FROM players WHERE player_key = ?", (key,)).rowcount:
+                raise ApiError(404, "unknown player")
+
+    def set_hidden(self, nickname, hidden):
+        """Keeps a player out of the public ranking; their time is still counted."""
+        key = _player_key(nickname)
+        with self._transaction() as db:
+            changed = db.execute(
+                "UPDATE players SET hidden = ? WHERE player_key = ?", (int(hidden), key)
+            ).rowcount
+            if not changed:
                 raise ApiError(404, "unknown player")
 
     def set_import_window(self, days):
@@ -454,6 +469,10 @@ def main():
     set_imported.add_argument("hours", type=float)
     remove = commands.add_parser("remove", help="delete a player from the ranking")
     remove.add_argument("nickname")
+    hide = commands.add_parser("hide", help="keep a player out of the ranking, still counting their time")
+    hide.add_argument("nickname")
+    show = commands.add_parser("show", help="put a hidden player back in the ranking")
+    show.add_argument("nickname")
     window = commands.add_parser("import-window", help="close the import in N days from now (0 closes it)")
     window.add_argument("days", type=int)
     arguments = parser.parse_args()
@@ -471,6 +490,8 @@ def main():
             store.set_imported(arguments.nickname, int(arguments.hours * 3600))
         elif arguments.command == "remove":
             store.remove_player(arguments.nickname)
+        elif arguments.command in ("hide", "show"):
+            store.set_hidden(arguments.nickname, arguments.command == "hide")
         elif arguments.command == "import-window":
             store.set_import_window(arguments.days)
     except ApiError as error:

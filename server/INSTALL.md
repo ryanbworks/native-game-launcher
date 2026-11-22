@@ -75,11 +75,13 @@ cd /usr/local/lib/eternal-launcher
 sudo -u eternal-playtime ETERNAL_PLAYTIME_DB=/var/lib/eternal-playtime/playtime.db python3 playtime_api.py top
 sudo -u eternal-playtime ETERNAL_PLAYTIME_DB=/var/lib/eternal-playtime/playtime.db python3 playtime_api.py set-imported NICK 12.5
 sudo -u eternal-playtime ETERNAL_PLAYTIME_DB=/var/lib/eternal-playtime/playtime.db python3 playtime_api.py remove NICK
+sudo -u eternal-playtime ETERNAL_PLAYTIME_DB=/var/lib/eternal-playtime/playtime.db python3 playtime_api.py hide NICK
 sudo -u eternal-playtime ETERNAL_PLAYTIME_DB=/var/lib/eternal-playtime/playtime.db python3 playtime_api.py import-window 0
 ```
 
 `set-imported` replaces the imported hours of a player, `remove` deletes the player
-from the ranking and `import-window N` closes the import N days from now.
+from the ranking, `hide` keeps a player out of the ranking while still counting
+their time (`show` brings them back) and `import-window N` closes the import N days from now.
 
 ## Group gallery
 

@@ -162,6 +162,22 @@ class PlaytimeStoreTests(unittest.TestCase):
         self.start("Fresh")
         self.assertEqual([], self.store.leaderboard()["players"])
 
+    def test_a_hidden_player_leaves_the_ranking_but_keeps_counting(self):
+        shiro = self.start("Shiro", "1.1.1.1")["token"]
+        steve = self.start("Steve", "2.2.2.2")["token"]
+        self.store.import_local(shiro, 2 * HOUR, 0)
+        self.store.import_local(steve, HOUR, 0)
+        self.store.set_hidden("shiro", True)
+        board = self.store.leaderboard(10, "Steve")
+        self.assertEqual(["Steve"], [p["name"] for p in board["players"]])
+        self.assertEqual(1, board["you"]["rank"])
+        self.assertEqual(1, self.store.achievements("Steve")["rank"])
+        self.now += 60
+        self.assertEqual(2 * HOUR + 60, self.store.heartbeat(shiro)["totalSeconds"])
+        self.store.set_hidden("Shiro", False)
+        self.assertEqual(["Shiro", "Steve"], [p["name"] for p in self.store.leaderboard()["players"]])
+        self.assert_status(404, self.store.set_hidden, "Nobody", True)
+
     def test_administration(self):
         token = self.start()["token"]
         self.store.import_local(token, 100 * HOUR, 0)
