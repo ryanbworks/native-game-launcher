@@ -6,6 +6,13 @@ and versions use [SemVer](https://semver.org/) plus a codename.
 
 ## [Unreleased]
 
+## [3.2.6] — Zenith · 2026-11-27
+
+### Fixed
+- The News page always opens at the top, on the newest item. Opening it from a card on
+  Home or from the spotlight used to jump to that item, which could leave the list in the
+  middle or at the end, with the newest news out of sight.
+
 ## [3.2.5] — Zenith · 2026-11-27
 
 ### Fixed

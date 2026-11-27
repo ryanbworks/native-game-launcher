@@ -2565,6 +2565,8 @@ void MainPage::showPage(LauncherPage page)
     // Leaving the list: what was on it is read now, so the NOVO tags go away.
     if (page_ == LauncherPage::News)
         for (auto& item : viewState_.news) item.unread = false;
+    // The list always opens at the top, on the newest item.
+    if (page == LauncherPage::News) newsFirst_ = 0;
     if (page_ == LauncherPage::Screenshots) {
         screenshotViewer_ = -1;
         viewerImage_.reset(); viewerImagePath_.clear();
@@ -2610,9 +2612,6 @@ void MainPage::showPage(LauncherPage page)
 void MainPage::handleCommand(int id, int)
 {
     if (inRange(id, NewsCardFirstId, NewsCardCount)) {
-        const auto count = viewState_.news.size();
-        const auto last = count > NewsView::Visible ? count - NewsView::Visible : 0;
-        newsFirst_ = std::min(static_cast<std::size_t>(id - NewsCardFirstId), last);
         showPage(LauncherPage::News);
         return;
     }
@@ -2721,15 +2720,8 @@ void MainPage::handleCommand(int id, int)
         openPath(logs, true);
         break;
     case SpotlightReadButtonId:
-    {
-        // Open the list at the announced item.
-        const int spotlight = spotlightIndex();
-        const auto count = viewState_.news.size();
-        const auto last = count > NewsView::Visible ? count - NewsView::Visible : 0;
-        newsFirst_ = spotlight >= 0 ? std::min(static_cast<std::size_t>(spotlight), last) : 0;
         showPage(LauncherPage::News);
         break;
-    }
     case SpotlightDismissButtonId:
         dismissSpotlight();
         break;
