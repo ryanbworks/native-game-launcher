@@ -260,7 +260,7 @@ public:
         page.syncControls();
         check(shown(control(page,NewsCardFirstId+1)),"home shows two news cards next to the leaderboard");
         SendMessageW(control(page,NewsCardFirstId+1),BM_CLICK,0,0);
-        check(page.page_==LauncherPage::News && page.newsFirst_==1,"a news card opens the list at that item");
+        check(page.page_==LauncherPage::News && page.newsFirst_==0,"a news card opens the list at the top, on the newest item");
         const Gdiplus::PointF inside{600,400};
         page.scrollContent(-WHEEL_DELTA,inside);page.scrollContent(-WHEEL_DELTA*3,inside);
         check(page.newsFirst_==2,"news scrolling stops at the last page");
