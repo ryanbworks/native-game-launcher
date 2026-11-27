@@ -81,6 +81,7 @@ private:
     HomeModel homeModel(bool preview) const;
     ModsModel modsModel() const;
     void redraw(bool animationFrame = false);
+    void repaintWindow();
     void releaseFrame();
     void markRect(RECT rect);
     void markContent(const Gdiplus::RectF& bounds, float inflate = 0);
@@ -383,6 +384,7 @@ private:
     HGDIOBJ frameOldBitmap_ = nullptr;
     // frameDirty_ re-renders everything; otherwise only `dirty_` (client pixels) is redrawn.
     bool frameDirty_ = true;
+    bool minimized_ = false;
     std::vector<RECT> dirty_;
     // What still has to be shown on screen. Kept apart from dirty_: a button can repaint
     // synchronously (WM_SETTEXT, EnableWindow) and render the frame before redraw() runs.

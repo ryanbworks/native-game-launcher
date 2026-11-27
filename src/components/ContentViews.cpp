@@ -192,7 +192,8 @@ void NewsView::draw(Gdiplus::Graphics& g, const NewsModel& m, const ControlVisua
     for (std::size_t slot = 0; slot < Visible && m.first + slot < count; ++slot) {
         const auto& item = (*m.items)[m.first + slot];
         auto b = Layout::newsEntry(static_cast<int>(slot));
-        b.Y += rise(m.entrance, static_cast<int>(slot));
+        // News drop in from above, newest first, so the list reads top to bottom.
+        b.Y -= rise(m.entrance, static_cast<int>(slot));
         card(g, b);
         const float categoryWidth = measureText(g, item.category, 11, Gdiplus::FontStyleBold) + 20;
         const Gdiplus::RectF pill{b.X + 24, b.Y + 22, categoryWidth, 22};
@@ -214,7 +215,7 @@ void NewsView::draw(Gdiplus::Graphics& g, const NewsModel& m, const ControlVisua
         drawDisplayText(g, item.title, {b.X + 24, b.Y + 52, b.Width - 200, 28}, 18, Theme::TextPrimary);
         drawText(g, item.description, {b.X + 24, b.Y + 84, b.Width - 200, 44}, 13, Gdiplus::FontStyleRegular, Theme::TextSecondary);
         auto link = Layout::newsLink(static_cast<int>(slot));
-        link.Y += rise(m.entrance, static_cast<int>(slot));
+        link.Y -= rise(m.entrance, static_cast<int>(slot));
         if (!item.url.empty())
             Buttons::draw(g, link, L"Abrir", visuals(LauncherConstants::NewsLinkFirstId + static_cast<int>(slot)),
                 Buttons::Style::Ghost, Icons::Icon::External);

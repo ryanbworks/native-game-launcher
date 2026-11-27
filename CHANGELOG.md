@@ -6,6 +6,17 @@ and versions use [SemVer](https://semver.org/) plus a codename.
 
 ## [Unreleased]
 
+## [3.2.5] — Zenith · 2026-11-27
+
+### Fixed
+- After minimizing the launcher, or opening it again from the tray, the title bar and the
+  sidebar could come back see-through, with only the page drawn. The whole window, buttons
+  included, is now repainted as soon as it is visible again.
+
+### Changed
+- The News page now opens from the top down: the cards drop into place newest first
+  instead of rising from the bottom.
+
 ## [3.2.4] — Zenith · 2026-11-19
 
 ### Fixed

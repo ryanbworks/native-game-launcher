@@ -9,8 +9,8 @@ and clicks keep working during every animation.
 
 **Window and navigation**
 - Pages fade in and rise 16 logical pixels in 300 ms with a cubic ease-out. On the
-  home screen the status tiles and news cards follow with a short stagger; News and
-  Help stagger their cards the same way.
+  home screen the status tiles and news cards follow with a short stagger; Help
+  staggers its cards the same way, and News drops its cards in from above, newest first.
 - The navigation selection is one pill that glides between the icons (60 ms time
   constant), with an accent bar on the edge of the rail.
 - Caption buttons, navigation icons and every button fade their hover in and out.

@@ -176,4 +176,6 @@ namespace LauncherConstants
     inline constexpr UINT EternalFirstAccessMessage = WM_APP + 22;
     // lParam: AchievementsResult* (MainPage), the stats behind the achievements.
     inline constexpr UINT AchievementsMessage = WM_APP + 23;
+    // Repaints the whole window, children included, once it is visible again.
+    inline constexpr UINT WindowRepaintMessage = WM_APP + 24;
 }

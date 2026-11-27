@@ -444,12 +444,26 @@ LRESULT MainPage::handleMessage(UINT message, WPARAM wParam, LPARAM lParam)
     case InterfaceRedrawMessage:
         redraw();
         return 0;
+    case WindowRepaintMessage:
+        repaintWindow();
+        return 0;
     case WM_SIZE:
-        if (wParam != SIZE_MINIMIZED) layoutControls();
+        if (wParam == SIZE_MINIMIZED) {
+            // Nothing is drawn while iconic; the restore repaints the whole window.
+            minimized_ = true;
+            return 0;
+        }
+        layoutControls();
         redraw();
+        if (minimized_) {
+            minimized_ = false;
+            repaintWindow();
+        }
         return 0;
     case WM_SHOWWINDOW:
         if (!wParam) portalHovered_ = false;
+        // Coming back from the tray: the system dropped the window's pixels while hidden.
+        else PostMessage(window_, WindowRepaintMessage, 0, 0);
         // Visibility is applied after this message; defer scheduling until that state is observable.
         PostMessage(window_, InterfaceRedrawMessage, 0, 0);
         return 0;
@@ -1072,6 +1086,15 @@ void MainPage::shutdown()
 // Drawing
 // ---------------------------------------------------------------------------------------------
 
+void MainPage::repaintWindow()
+{
+    // After a minimize or the tray, draw the whole frame and present it with every child at
+    // once; partial animation frames alone leave the title bar and sidebar unpainted.
+    if (!window_ || IsIconic(window_) || !IsWindowVisible(window_)) return;
+    redraw();
+    RedrawWindow(window_, nullptr, nullptr, RDW_INVALIDATE | RDW_FRAME | RDW_ALLCHILDREN | RDW_UPDATENOW);
+}
+
 void MainPage::paint()
 {
     PAINTSTRUCT ps{};
@@ -1149,6 +1172,8 @@ float MainPage::playProgressTarget() const
 
 bool MainPage::prepareFrame()
 {
+    // A minimized window has a tiny client area; keep the frame sized for the real one.
+    if (IsIconic(window_)) return false;
     RECT client{};
     GetClientRect(window_, &client);
     if (client.right <= 0 || client.bottom <= 0) return false;
@@ -1409,9 +1434,10 @@ void MainPage::render(Gdiplus::Graphics& g, float width, float height, bool prev
     // Content: uniformly scaled and centered, clipped to the area beside the chrome.
     auto saved = g.Save();
     g.SetClip(Gdiplus::RectF(SidebarWidth * s, TitleBarHeight * s, width, height), Gdiplus::CombineModeIntersect);
-    // New pages rise into place while they fade in.
+    // New pages rise into place while they fade in; News drops in from above instead.
     const float settle = preview ? 1.0F : 1 - std::pow(1 - std::clamp(pageFade_, 0.0F, 1.0F), 3.0F);
-    g.TranslateTransform(offsetX_, offsetY_ + std::round(16 * (1 - settle) * s));
+    const float travel = page_ == LauncherPage::News ? -16.0F : 16.0F;
+    g.TranslateTransform(offsetX_, offsetY_ + std::round(travel * (1 - settle) * s));
     g.ScaleTransform(s, s);
     switch (page_) {
     case LauncherPage::Home:
@@ -5166,7 +5192,7 @@ void MainPage::restoreFromTray()
     SetForegroundWindow(window_);
     hiddenToTray_ = false;
     exitAfterGame_ = false;
-    redraw();
+    repaintWindow();
 }
 
 void MainPage::showTrayMenu(POINT anchor)
