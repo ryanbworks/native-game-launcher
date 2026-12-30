@@ -144,6 +144,18 @@ class PlaytimeStoreTests(unittest.TestCase):
         self.store.import_local(token, 10, self.now + 99999)
         self.assertLessEqual(self.store.leaderboard(5, "Steve")["you"]["lastPlayed"], self.now)
 
+    def test_leaderboard_says_when_each_player_was_last_there(self):
+        early = self.start("Early", "1.1.1.1")["token"]
+        self.now += 60
+        self.store.heartbeat(early)
+        left = self.now
+        self.now += 5 * HOUR
+        late = self.start("Late", "2.2.2.2")["token"]
+        self.now += 30
+        self.store.heartbeat(late)
+        players = self.store.leaderboard()["players"]
+        self.assertEqual({"Early": left, "Late": self.now}, {p["name"]: p["lastPlayed"] for p in players})
+
     def test_leaderboard_order_rank_and_online_state(self):
         slow = self.start("Slow", "1.1.1.1")["token"]
         fast = self.start("Fast", "2.2.2.2")["token"]
