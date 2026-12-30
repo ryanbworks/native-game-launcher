@@ -22,7 +22,7 @@ aprovado. Até lá, as versões continuam saindo sem assinatura, como antes.
 
 1. **Ative a verificação em duas etapas (MFA) no GitHub.** A SignPath exige MFA de todo
    mundo do projeto, no GitHub e na SignPath.
-2. **Política de privacidade:** já está em [`docs/PRIVACY.md`](PRIVACY.md). Ela é exigida porque
+2. **Política de privacidade:** já está em [`docs/PRIVACY.md`](../../docs/PRIVACY.md). Ela é exigida porque
    o launcher fala com servidores sozinho (tempo de jogo, ranking, atualizações).
 3. **Seção "Code signing policy" no README e nas releases.** A SignPath pede este texto na página
    do projeto e nas páginas de download. Coloque quando for aprovado (antes disso ele não é verdade):

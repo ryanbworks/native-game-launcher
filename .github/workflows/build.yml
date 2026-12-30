@@ -1,4 +1,4 @@
-name: Build
+name: Legacy launcher and server
 
 on:
   push:
@@ -6,6 +6,8 @@ on:
     paths-ignore:
       - '**.md'
       - 'docs/**'
+      - 'crates/**'
+      - 'Cargo.*'
   pull_request:
     branches: [master]
   workflow_dispatch:
@@ -19,9 +21,12 @@ concurrency:
 
 jobs:
   launcher:
-    name: Launcher (Windows x64)
+    name: Launcher 3.x (Windows x64)
     runs-on: windows-2022
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: legacy
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -40,7 +45,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: test-logs
-          path: out/build/ci/Testing/Temporary/
+          path: legacy/out/build/ci/Testing/Temporary/
           if-no-files-found: ignore
 
   tools:
@@ -52,10 +57,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Install dependencies
-        run: python3 -m pip install -r tools/ci-requirements.txt
+        run: python3 -m pip install -r legacy/tools/ci-requirements.txt
       - name: Test the publisher and the manifest
         run: |
-          python3 -m unittest discover -s tests -p test_publish_release.py -v
+          python3 -m unittest discover -s legacy/tests -p test_publish_release.py -v
           python3 -m unittest discover -s server -p test_refresh_manifest.py -v
           python3 -m unittest discover -s server -p test_playtime_api.py -v
           python3 -m unittest discover -s server -p test_gallery_api.py -v

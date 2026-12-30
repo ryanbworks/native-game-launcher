@@ -96,7 +96,7 @@ deletes previous versions.
    to publish. Check mode never uploads a release or changes the announcement.
 
 The version/name you enter are applied to the runner's temporary checkout.
-The workflow doesn't change `CMakeLists.txt` on the branch or create version commits.
+The workflow doesn't change `legacy/CMakeLists.txt` on the branch or create version commits.
 The package stays available in the run's artifacts for 30 days.
 
 The publisher checks the signature and SHA-256, rejects equal or lower versions,
@@ -124,8 +124,8 @@ is running before removing that empty folder over SFTP. Temporary files end in
 ## Validating the scripts
 
 ```powershell
-pwsh -NoProfile -File tests/TestCiSigning.ps1
-python -m pip install -r tools/ci-requirements.txt
+pwsh -NoProfile -File legacy/tests/TestCiSigning.ps1
+python -m pip install -r legacy/tools/ci-requirements.txt
 python -m unittest discover -s tests -p test_publish_release.py -v
 ```
 

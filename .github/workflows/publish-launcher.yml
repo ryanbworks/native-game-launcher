@@ -30,11 +30,17 @@ jobs:
     if: github.ref == 'refs/heads/master'
     runs-on: windows-2022
     environment: production
+    # The released launcher is the 3.x one, which lives in legacy/.
+    defaults:
+      run:
+        working-directory: legacy
     # Room for the build plus a code signing request waiting for approval.
     timeout-minutes: 90
     steps:
       - name: Validate version and name
         shell: pwsh
+        # Nothing was checked out yet.
+        working-directory: .
         env:
           RELEASE_VERSION: ${{ inputs.version }}
           RELEASE_CODENAME: ${{ inputs.codename }}
@@ -58,7 +64,7 @@ jobs:
         run: |
           ./tests/TestCiSigning.ps1
           ./tools/BuildCiRelease.ps1 -Version $env:RELEASE_VERSION -Codename $env:RELEASE_CODENAME
-      # Windows code signing through SignPath Foundation (docs/CODE_SIGNING.md). It runs once
+      # Windows code signing through SignPath Foundation (legacy/docs/CODE_SIGNING.md). It runs once
       # the SIGNPATH_* variables exist; until then the executable ships unsigned, as before.
       # It comes before the update manifest, which records the hash of the signed file.
       - name: Upload the executable for code signing
@@ -67,7 +73,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: unsigned-launcher
-          path: out/build/ci/EternalLauncher.exe
+          path: legacy/out/build/ci/EternalLauncher.exe
           if-no-files-found: error
           retention-days: 1
       - name: Sign the executable with SignPath
@@ -82,7 +88,7 @@ jobs:
           wait-for-completion: true
           # Every signing request waits for an approver on SignPath.
           wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: out/signed
+          output-artifact-directory: legacy/out/signed
       - name: Use the signed executable
         if: vars.SIGNPATH_ORGANIZATION_ID != ''
         shell: pwsh
@@ -106,7 +112,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: launcher-package
-          path: out/releases/${{ inputs.version }}/
+          path: legacy/out/releases/${{ inputs.version }}/
           if-no-files-found: error
           retention-days: 30
       - name: Keep test logs on failure
@@ -114,7 +120,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: test-logs
-          path: out/build/ci/Testing/Temporary/
+          path: legacy/out/build/ci/Testing/Temporary/
 
   publish:
     needs: build
@@ -133,9 +139,9 @@ jobs:
           name: launcher-package
           path: out/package
       - name: Install the publishing client
-        run: python3 -m pip install -r tools/ci-requirements.txt
+        run: python3 -m pip install -r legacy/tools/ci-requirements.txt
       - name: Run publisher tests
-        run: python3 -m unittest discover -s tests -p test_publish_release.py -v
+        run: python3 -m unittest discover -s legacy/tests -p test_publish_release.py -v
       - name: Connect to Tailscale
         uses: tailscale/github-action@99a8333667fff04fdd6cffb46dfd409f8329a7bf # v4
         with:
@@ -151,7 +157,7 @@ jobs:
         run: |
           args=()
           if [ "$CHECK_ONLY" = "true" ]; then args+=(--check-only); fi
-          python3 tools/publish_release.py --package out/package --news news/news.json "${args[@]}"
+          python3 legacy/tools/publish_release.py --package out/package --news news/news.json "${args[@]}"
       - name: Record the result
         if: success()
         env:

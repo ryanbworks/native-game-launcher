@@ -6,6 +6,10 @@ and versions use [SemVer](https://semver.org/) plus a codename.
 
 ## [Unreleased]
 
+### Changed
+- The C++ launcher moved to `legacy/`, with its documentation. It is still the released one;
+  4.0 is a rewrite in Rust, in `crates/`.
+
 ## [3.2.6] — Zenith · 2026-11-27
 
 ### Fixed
@@ -324,5 +328,5 @@ cleaned up normally.
 
 [1.0.14]: https://github.com/ryanbworks/native-game-launcher/releases/tag/v1.0.14
 [1.0.11]: https://github.com/ryanbworks/native-game-launcher/compare/v0.1.1...v1.0.14
-[1.0.0]: https://github.com/ryanbworks/native-game-launcher/blob/master/docs/RELEASE-1.0.0-Aurora.md
+[1.0.0]: https://github.com/ryanbworks/native-game-launcher/blob/master/legacy/docs/RELEASE-1.0.0-Aurora.md
 [0.1.1]: https://github.com/ryanbworks/native-game-launcher/releases/tag/v0.1.1

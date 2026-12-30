@@ -62,7 +62,7 @@ Components only draw the data they receive. They never touch the network or disk
 - `EternalAccount` / `EternalSessionStore`: the Conta Eternal on the group's Drasl server
   (Yggdrasil sign-in, validate/refresh, skin upload and reset, the pinned authlib-injector),
   with the access token stored encrypted by DPAPI in `account\account.dat`. See
-  [DRASL_MIGRATION.md](DRASL_MIGRATION.md).
+  [DRASL_MIGRATION.md](../../docs/DRASL_MIGRATION.md).
 - `SkinRenderer`: decodes skin textures and draws the flat front and back of a player
   for the Skins page.
 - `ModInventory`: separates server mods from the player's own and enables, disables or
@@ -131,14 +131,14 @@ once per nickname, capped (200 h by default) and closed after a deadline (60 day
 after the service first runs). `playtimeImported` in `state.json` keeps an installation from
 importing again under a second nickname. Nickname mode has no login, so a nickname
 can be used by anyone and a script could imitate the launcher in real time; the
-server rules limit that but cannot rule it out. See [server/INSTALL.md](../server/INSTALL.md)
+server rules limit that but cannot rule it out. See [server/INSTALL.md](../../server/INSTALL.md)
 for the administration commands.
 
 ### News feed
 
 The launcher reads `/launcher/news.json` from the file server. A missing file (404)
 simply means nothing is published; the launcher's own release notes are always
-shown. The file lives in the repository as [`news/news.json`](../news/news.json):
+shown. The file lives in the repository as [`news/news.json`](../../news/news.json):
 the publishing workflow validates it and uploads it next to `latest.json` after the
 release is announced, so editing the news is a pull request away.
 

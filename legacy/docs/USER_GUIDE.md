@@ -19,7 +19,7 @@ files are preserved. If the update fails, the launcher lets you keep using the
 installed version and offers a manual download.
 
 Publishing a new version is described in [AUTOUPDATE.md](AUTOUPDATE.md) and
-[server/GITHUB_ACTIONS.md](../server/GITHUB_ACTIONS.md).
+[server/GITHUB_ACTIONS.md](../../server/GITHUB_ACTIONS.md).
 
 ## Accounts
 
@@ -120,7 +120,7 @@ is still open, and the server adds up the time with its own clock. The launcher
 never sends a duration, so editing a local file changes nothing. The only exception
 is a one-time import of the time saved by older versions: once per nickname, up to
 200 hours, for 60 days after the service went live. See
-[server/INSTALL.md](../server/INSTALL.md#play-time-and-leaderboard).
+[server/INSTALL.md](../../server/INSTALL.md#play-time-and-leaderboard).
 
 ## Settings
 
@@ -182,5 +182,5 @@ game's Multiplayer screen.
 To distribute mods, upload the `.jar` files to the server's `files/mods/` folder
 (configs go to `files/config/`, keeping the path Minecraft expects). A service on the
 server updates the manifest automatically, and the launcher fetches the latest list
-when you click **Jogar**. Setup is described in [server/INSTALL.md](../server/INSTALL.md)
-and [HTTP_SERVER.md](HTTP_SERVER.md).
+when you click **Jogar**. Setup is described in [server/INSTALL.md](../../server/INSTALL.md)
+and [HTTP_SERVER.md](../../docs/HTTP_SERVER.md).

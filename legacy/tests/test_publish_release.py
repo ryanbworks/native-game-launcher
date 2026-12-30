@@ -200,7 +200,7 @@ class PublisherTests(unittest.TestCase):
         self.assertFalse((self.remote / "news.json").exists())
 
     def test_repository_news_is_valid(self):
-        repository = Path(__file__).resolve().parents[1] / "news" / "news.json"
+        repository = Path(__file__).resolve().parents[2] / "news" / "news.json"
         self.assertGreater(len(publisher.validate_news(repository.read_bytes())["items"]), 0)
 
 if __name__ == "__main__":

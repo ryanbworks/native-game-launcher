@@ -7,7 +7,7 @@ The distribution is a single portable Windows x64 executable with a default maxi
 RAM of 4096 MiB. The Aurora name is separate from the numeric version comparison.
 
 > Releases are now published by the **Publish launcher** GitHub Actions workflow;
-> see [server/GITHUB_ACTIONS.md](../server/GITHUB_ACTIONS.md). The local tools below
+> see [server/GITHUB_ACTIONS.md](../../server/GITHUB_ACTIONS.md). The local tools below
 > remain available as an alternative.
 
 ## Flow on Windows
@@ -71,7 +71,7 @@ rollback, the helper says where to find `previous.exe` for manual recovery.
 
 ### Two-click wizard
 
-Open `PrepareUpdate.cmd` at the project root. Enter a new number, such as `1.0.1`,
+Open `PrepareUpdate.cmd` in the `legacy` folder. Enter a new number, such as `1.0.1`,
 and keep `Aurora` as the name if you like. The wizard updates CMake, builds, runs
 the tests, signs the JSON and checks the package. It looks for an installed
 PowerShell 7, including the local Codex runtime when available. If it can't find
@@ -109,7 +109,7 @@ requires that suite with `ETERNAL_REQUIRE_UPDATE_TESTS=ON`, preventing publicati
 without full validation.
 
 1. Update the version and codename in `CMakeLists.txt`.
-2. Run `pwsh -File tools/Release.ps1` at the project root.
+2. Run `pwsh -File tools/Release.ps1` in the `legacy` folder.
 3. Check the package with `pwsh -File tools/VerifyRelease.ps1 -PackageDirectory out/releases/1.0.0`.
 
 The tool builds Release, runs every test and generates:
