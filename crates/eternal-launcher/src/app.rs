@@ -904,7 +904,7 @@ impl App {
             self.screen = Screen::Settings(0);
         }
         if icon_button(ui, area(rail.left() + 22.0, rail.bottom() - 64.0, 48.0, 48.0), Icon::Help, 22.0, "Ajuda", &accent) {
-            let guide = "https://github.com/ryanbworks/native-game-launcher/blob/master/docs/USER_GUIDE.md";
+            let guide = "https://github.com/ryanbworks/native-game-launcher#readme";
             self.report(platform::open_external(guide.as_ref()));
         }
     }

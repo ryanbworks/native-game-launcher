@@ -41,7 +41,7 @@ fn main() -> eframe::Result {
         }
     }
 
-    let icon = image::load_from_memory(include_bytes!("../assets/emblem.png")).map(|image| image.to_rgba8()).ok();
+    let icon = image::load_from_memory(include_bytes!("../assets/logo.png")).map(|image| image.to_rgba8()).ok();
     let mut viewport = ViewportBuilder::default()
         .with_title("Eternal Launcher")
         .with_app_id("eternal-launcher")

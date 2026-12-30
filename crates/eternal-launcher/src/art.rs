@@ -56,7 +56,7 @@ impl Art {
             scenes: SCENES.iter().map(|(id, name, picture)| Scene { id, name, texture: load(ctx, id, picture) }).collect(),
             realm: load(ctx, "realm", include_bytes!("../assets/scenes/realm.jpg")),
             portal: load(ctx, "portal", include_bytes!("../assets/scenes/portal.jpg")),
-            emblem: load(ctx, "emblem", include_bytes!("../assets/emblem.png")),
+            emblem: load(ctx, "emblem", include_bytes!("../assets/logo.png")),
             shade: ctx.load_texture("shade", ColorImage::from_rgba_unmultiplied([1, 64], &pixels), TextureOptions::LINEAR),
             side_shade: ctx.load_texture("side-shade", ColorImage::from_rgba_unmultiplied([64, 1], &side), TextureOptions::LINEAR),
         }
