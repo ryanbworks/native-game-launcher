@@ -2,7 +2,7 @@
 
 The next launcher runs on Windows and Linux and opens every version of Minecraft, not
 only the server's modpack. It lives in `crates/` and does not touch the C++ launcher in
-`src/`, which stays the released one until this one replaces it.
+[`legacy/`](../legacy/README.md), which stays the released one until this one replaces it.
 
 | Crate | What it does |
 | --- | --- |
@@ -144,6 +144,8 @@ open for it, so it hides instead of closing.
 
 ## Look and movement
 
+- The logo is a flame that never goes out, fed by a block. `assets/logo.svg` is the master;
+  `logo-small.svg` has a bigger block and is what `eternal.ico` uses up to 32 pixels.
 - `theme.rs` holds the colors. Each side has its own ground: moss for Minecraft, obsidian
   for Eternal Realms. A test checks that every text can be read over every ground.
 - `widgets.rs` draws the shapes: straight edges, corners cut in square steps, buttons that
