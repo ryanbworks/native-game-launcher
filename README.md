@@ -20,6 +20,9 @@ no web runtime, one portable executable.**
 
 </div>
 
+> Version 4.0 is being rewritten in Rust to run on Windows and Linux and to open every
+> version of Minecraft. See [the Rust launcher](docs/RUST.md).
+
 Eternal Launcher installs, updates and starts a modded Minecraft (1.20.1 + Forge)
 for a private community server. One click takes a player from a fresh Windows
 machine to the game: it provisions a portable Java runtime, installs Minecraft and
