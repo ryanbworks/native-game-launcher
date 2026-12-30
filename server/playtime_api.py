@@ -264,7 +264,7 @@ class PlaytimeStore:
         db = self._connect()
         try:
             rows = db.execute(
-                f"SELECT p.name, {TOTAL} AS total, s.last_seen FROM players p "
+                f"SELECT p.name, {TOTAL} AS total, p.last_played, s.last_seen FROM players p "
                 "LEFT JOIN sessions s ON s.player_key = p.player_key "
                 f"WHERE {TOTAL} > 0 AND p.hidden = 0 ORDER BY total DESC, p.player_key ASC LIMIT ?",
                 (limit,),
@@ -275,6 +275,7 @@ class PlaytimeStore:
                         "rank": index + 1,
                         "name": row["name"],
                         "totalSeconds": row["total"],
+                        "lastPlayed": row["last_played"],
                         "online": row["last_seen"] is not None and now - row["last_seen"] <= MAX_CREDIT_GAP,
                     }
                     for index, row in enumerate(rows)
