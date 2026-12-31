@@ -3,6 +3,13 @@
   "items": [
     {
       "category": "ATUALIZAÇÃO",
+      "title": "Eternal 4.0: um launcher novo",
+      "date": "2026-12-30",
+      "body": "O launcher foi refeito do zero. Agora ele abre qualquer versão do Minecraft, com Fabric, Forge, NeoForge ou Quilt, e o Eternal Realms ganhou um lado só dele. Dá para guardar várias contas e trocar pelo nome no canto de baixo. Sua conta, seus mods e seus mundos continuam no lugar, e a 1.8.9 antiga aparece na estante do Minecraft. As conquistas ainda não vieram para esta versão.",
+      "url": "https://github.com/ryanbworks/launcher-rust/releases/tag/v4.0.0"
+    },
+    {
+      "category": "ATUALIZAÇÃO",
       "title": "Eternal 3.2: conquistas e perfis de desempenho",
       "date": "2026-11-14",
       "body": "Clique na medalha e abra a aba Conquistas: sequências de dias, presença no mês, coruja, fotógrafo e mais. No card do jogador, escolha Leve, Equilibrado ou Máximo para ajustar memória e vídeo do jogo com um clique.",

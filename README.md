@@ -20,9 +20,10 @@ no web runtime, one portable executable.**
 
 </div>
 
-> **There is a rewrite in Rust:** [launcher-rust](https://github.com/ryanbworks/launcher-rust)
-> opens every version of Minecraft and is in development. This one, in C++, is the released
-> launcher and still gets fixes.
+> **There are two separate launchers.** This one is written in C++ on the raw Win32 API, in
+> versions up to 3.2.6. [launcher-rust](https://github.com/ryanbworks/launcher-rust), written
+> from scratch in Rust, opens every version of Minecraft and is the one the group receives
+> from 4.0.0 on.
 
 Eternal Launcher installs, updates and starts a modded Minecraft (1.20.1 + Forge)
 for a private community server. One click takes a player from a fresh Windows
