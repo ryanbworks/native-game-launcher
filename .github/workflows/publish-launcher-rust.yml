@@ -20,6 +20,10 @@ on:
         description: Build and check access only, without publishing
         type: boolean
         default: true
+      tested_run:
+        description: Number of an earlier check run, to publish the very file it made instead of building another
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -29,9 +33,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The same commit is already tested by its own repository, on Windows and on Linux.
+  tested:
+    if: github.ref == 'refs/heads/master' && inputs.tested_run == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Wait for the tests of this version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          repository=ryanbworks/launcher-rust
+          commit=$(gh api "repos/$repository/commits/v$RELEASE_VERSION" -q .sha)
+          while true; do
+            state=$(gh api "repos/$repository/actions/workflows/ci.yml/runs?head_sha=$commit&event=push" -q '.workflow_runs[0] | "\(.status) \(.conclusion)"')
+            echo "$commit: $state"
+            case "$state" in
+              "completed success") exit 0 ;;
+              completed*) echo "::error title=Tests::The tests of $commit did not pass."; exit 1 ;;
+            esac
+            sleep 20
+          done
+
   # Runs the code and the dependencies of launcher-rust, so it has no access to any secret.
   compile:
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/master' && inputs.tested_run == ''
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
@@ -55,9 +82,6 @@ jobs:
           ref: refs/tags/v${{ inputs.version }}
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal
-      - run: cargo +stable test --workspace --locked
-      - name: Exchange the launcher for a newer one
-        run: cargo +stable test -p eternal-core --features update-test --test update --locked
       - run: cargo +stable build --release --locked -p eternal-launcher
       - name: Check the executable
         shell: pwsh
@@ -84,7 +108,7 @@ jobs:
           retention-days: 7
 
   sign:
-    needs: compile
+    needs: [tested, compile]
     runs-on: windows-2022
     environment: production
     timeout-minutes: 15
@@ -121,20 +145,45 @@ jobs:
 
   publish:
     needs: sign
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/master' &&
+      (needs.sign.result == 'success' || (needs.sign.result == 'skipped' && inputs.tested_run != ''))
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 15
     permissions:
+      actions: read
       contents: read
       id-token: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Check where the package comes from
+        if: inputs.tested_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED_RUN: ${{ inputs.tested_run }}
+        run: |
+          [[ "$TESTED_RUN" =~ ^[0-9]+$ ]] || { echo "::error title=Run::Use the number of the run."; exit 1; }
+          origin=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$TESTED_RUN" -q '"\(.path) \(.head_branch) \(.event) \(.conclusion)"')
+          echo "$origin"
+          [ "$origin" = ".github/workflows/publish-launcher-rust.yml master workflow_dispatch success" ] ||
+            { echo "::error title=Run::It is not a successful check run of this workflow."; exit 1; }
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: launcher-rust-package
           path: out/package
+          run-id: ${{ inputs.tested_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Check the version of the package
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_CODENAME: ${{ inputs.codename }}
+        run: |
+          packaged=$(jq -r .payload out/package/launcher/latest.json | base64 -d | jq -r '"\(.version)-\(.codename)"')
+          [ "$packaged" = "$RELEASE_VERSION-$RELEASE_CODENAME" ] || { echo "::error title=Version::The package is $packaged."; exit 1; }
+          sha256sum "out/package/launcher/releases/$RELEASE_VERSION/EternalLauncher.exe" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Install the publishing client
         run: python3 -m pip install -r tools/ci-requirements.txt
       - name: Run publisher tests
