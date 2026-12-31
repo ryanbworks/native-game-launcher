@@ -1,7 +1,10 @@
 #Requires -Version 7.0
 [CmdletBinding()]
 param([switch]$InitializeKeyOnly, [switch]$SkipBuild,
-    [string]$BuildDirectory = 'out/build/aurora', [switch]$CiSigningKey)
+    [string]$BuildDirectory = 'out/build/aurora', [switch]$CiSigningKey,
+    # Only for packaging an executable built elsewhere, such as launcher-rust.
+    [string]$Version, [string]$Codename)
+if (($Version -or $Codename) -and !$SkipBuild) { throw '-Version and -Codename require -SkipBuild.' }
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 Set-Location $projectRoot
@@ -36,8 +39,8 @@ try {
         throw 'The private key does not match the compiled public key.'
     }
     $cmakeText = Get-Content CMakeLists.txt -Raw
-    $version = [regex]::Match($cmakeText, 'project\(EternalLauncher VERSION ([0-9]+\.[0-9]+\.[0-9]+)').Groups[1].Value
-    $codename = [regex]::Match($cmakeText, 'set\(ETERNAL_CODENAME "([A-Za-z0-9]+)"').Groups[1].Value
+    if (!$Version) { $Version = [regex]::Match($cmakeText, 'project\(EternalLauncher VERSION ([0-9]+\.[0-9]+\.[0-9]+)').Groups[1].Value }
+    if (!$Codename) { $Codename = [regex]::Match($cmakeText, 'set\(ETERNAL_CODENAME "([A-Za-z0-9]+)"').Groups[1].Value }
     if (!$version -or !$codename) { throw 'Invalid version or name in CMakeLists.txt.' }
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
     $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath

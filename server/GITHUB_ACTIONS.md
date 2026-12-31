@@ -121,6 +121,17 @@ folder as an extra lock. If the process is killed abruptly, make sure no publica
 is running before removing that empty folder over SFTP. Temporary files end in
 `.upload` and are blocked by the NGINX configuration.
 
+## Publishing launcher-rust
+
+[launcher-rust](https://github.com/ryanbworks/launcher-rust) is a separate launcher in a
+separate repository. **Publish launcher-rust** delivers it to the same update server, because
+the signing key and the server access are only configured here. It builds the `v<version>` tag
+of that repository in a job without secrets, then signs and publishes the result with the
+scripts above. The version and the name must be the ones in its code.
+
+From 4.0.0 on, the update server announces launcher-rust, so installations of 3.x move to it.
+The publisher refuses lower versions: **Publish launcher** can no longer announce a 3.x.
+
 ## Validating the scripts
 
 ```powershell
